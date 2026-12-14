@@ -62,4 +62,4 @@ RUN mkdir -p storage/framework/cache/data storage/framework/sessions storage/fra
 
 EXPOSE 8080
 
-CMD ["docker/start.sh"]
+CMD ["/app/docker/start.sh"]

@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -30,3 +30,51 @@ jobs:
 
       - name: Jalankan tes
         run: php artisan test
+
+  docker:
+    name: Image Docker
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Bangun image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: helpdesk-it:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Nyalakan container dalam mode demo
+        run: docker run -d --name helpdesk -p 8080:8080 -e APP_DEMO=true helpdesk-it:ci
+
+      - name: Cek aplikasi berjalan
+        run: |
+          for i in $(seq 1 30); do
+            curl -fsS http://localhost:8080/up > /dev/null && break
+            sleep 2
+          done
+          curl -fsS http://localhost:8080/up > /dev/null
+
+          # Halaman login dan aset hasil Vite tersaji.
+          curl -fsS -c cookies.txt http://localhost:8080/login -o login.html
+          grep -q "Masuk ke Helpdesk IT" login.html
+          css=$(grep -oE '/build/assets/app-[^"]+\.css' login.html | head -1)
+          curl -fsS "http://localhost:8080$css" -o /dev/null
+
+          # Masuk sebagai admin demo lalu buka dashboard.
+          token=$(grep -oE 'name="_token" value="[^"]+"' login.html | sed -E 's/.*value="([^"]+)"/\1/')
+          curl -fsS -b cookies.txt -c cookies.txt -o /dev/null \
+            --data-urlencode "_token=$token" \
+            --data-urlencode "email=admin@helpdesk.test" \
+            --data-urlencode "password=password" \
+            http://localhost:8080/login
+          curl -fsS -b cookies.txt http://localhost:8080/dashboard | grep -q "Kepatuhan SLA"
+
+      - name: Log container
+        if: always()
+        run: docker logs helpdesk
