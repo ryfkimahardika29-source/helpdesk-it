@@ -144,7 +144,7 @@ Grup akan menerima pesan saat ada tiket baru, tiket ditugaskan, dan tiket melewa
 php artisan test
 ```
 
-72 tes (268 assertion) mencakup login dan rate limit, hak akses per peran, setiap aturan perpindahan status, catatan internal, keamanan lampiran, perhitungan SLA dan dashboard, notifikasi Telegram (dengan HTTP palsu), manajemen pengguna, seeder demo, serta mode demo. Tes juga berjalan otomatis di GitHub Actions setiap kali ada push.
+72 tes (268 assertion) mencakup login dan rate limit, hak akses per peran, setiap aturan perpindahan status, catatan internal, keamanan lampiran, perhitungan SLA dan dashboard, notifikasi Telegram (dengan HTTP palsu), manajemen pengguna, seeder demo, serta mode demo. Tes juga berjalan otomatis di GitHub Actions setiap kali ada push, bersama pengecekan image Docker (lihat bagian berikut).
 
 ## Deploy ke produksi
 
@@ -157,7 +157,9 @@ php artisan test
 
 ### Demo online di Render
 
-Repo ini sudah berisi semua yang dibutuhkan untuk demo gratis di [Render](https://render.com): `Dockerfile` (FrankenPHP + PHP 8.4), `docker/start.sh`, dan blueprint `render.yaml`. Di Render pilih **New → Blueprint**, hubungkan repo ini, lalu Render membangun dan menjalankannya sendiri.
+Repo ini sudah berisi semua yang dibutuhkan untuk demo di [Render](https://render.com): `Dockerfile` (FrankenPHP + PHP 8.4), `docker/start.sh`, dan blueprint `render.yaml`. Di Render pilih **New → Blueprint**, hubungkan repo ini, lalu Render membangun dan menjalankannya sendiri. Catatan: walau memakai paket gratis, Render meminta verifikasi kartu (penahanan sementara $1).
+
+Image ini dibangun dan diuji di GitHub Actions setiap kali ada push: container dinyalakan dalam mode demo, lalu dicek bahwa `/up`, halaman login, aset Vite, dan login admin sampai ke dashboard berjalan.
 
 Cara kerja demonya:
 
