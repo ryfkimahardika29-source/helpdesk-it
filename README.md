@@ -2,7 +2,7 @@
 
 Aplikasi tiket helpdesk IT untuk kantor. Karyawan melaporkan kendala (komputer, printer, jaringan, akun), admin membagi tiket ke teknisi, teknisi mengerjakan sesuai batas waktu SLA, dan pelapor mengonfirmasi apakah masalahnya benar-benar beres.
 
-Dibuat dengan **Laravel 13**, **PHP 8.4**, **Tailwind CSS 4**, dan **66 tes otomatis**.
+Dibuat dengan **Laravel 13**, **PHP 8.4**, **Tailwind CSS 4**, dan **72 tes otomatis**.
 
 ![Dashboard admin](docs/screenshots/02-dashboard-admin.png)
 
@@ -123,7 +123,7 @@ Seeder membuat data 30 hari terakhir yang realistis: 46 tiket, ratusan entri riw
 | Teknisi | budi@helpdesk.test, andi@helpdesk.test, dewi@helpdesk.test |
 | Karyawan | siti@helpdesk.test, agus@helpdesk.test, maya@helpdesk.test, dan lainnya |
 
-Saat `APP_DEMO=true`, halaman login menampilkan tombol untuk masuk dengan akun demo.
+Saat `APP_DEMO=true`, halaman login menampilkan tombol untuk masuk dengan akun demo, dan akun-akun di atas dikunci: kata sandi, peran, dan statusnya tidak bisa diubah, supaya tombol demo selalu berfungsi untuk pengunjung berikutnya.
 
 ### Notifikasi Telegram (opsional)
 
@@ -144,7 +144,7 @@ Grup akan menerima pesan saat ada tiket baru, tiket ditugaskan, dan tiket melewa
 php artisan test
 ```
 
-66 tes (243 assertion) mencakup login dan rate limit, hak akses per peran, setiap aturan perpindahan status, catatan internal, keamanan lampiran, perhitungan SLA dan dashboard, notifikasi Telegram (dengan HTTP palsu), manajemen pengguna, serta seeder demo. Tes juga berjalan otomatis di GitHub Actions setiap kali ada push.
+72 tes (268 assertion) mencakup login dan rate limit, hak akses per peran, setiap aturan perpindahan status, catatan internal, keamanan lampiran, perhitungan SLA dan dashboard, notifikasi Telegram (dengan HTTP palsu), manajemen pengguna, seeder demo, serta mode demo. Tes juga berjalan otomatis di GitHub Actions setiap kali ada push.
 
 ## Deploy ke produksi
 
@@ -155,6 +155,19 @@ php artisan test
 5. Jalankan queue worker (misalnya lewat Supervisor): `php artisan queue:work`.
 6. Tambahkan cron: `* * * * * php /path/ke/helpdesk-it/artisan schedule:run >> /dev/null 2>&1`.
 
+### Demo online di Render
+
+Repo ini sudah berisi semua yang dibutuhkan untuk demo gratis di [Render](https://render.com): `Dockerfile` (FrankenPHP + PHP 8.4), `docker/start.sh`, dan blueprint `render.yaml`. Di Render pilih **New → Blueprint**, hubungkan repo ini, lalu Render membangun dan menjalankannya sendiri.
+
+Cara kerja demonya:
+
+- Data demo diisi **sekali saat image dibangun** (`php artisan demo:snapshot`).
+- Setiap container menyala, dan setiap 2 jam, `php artisan demo:reset` memulihkan salinan itu lalu **menggeser semua waktunya ke sekarang**. Hasilnya sama seperti seeder dijalankan ulang, tetapi selesai dalam kurang dari 1 detik, bukan sekitar 10 detik. Ini penting karena CPU paket gratis kecil dan layanan "tidur" setelah 15 menit tanpa pengunjung.
+- Lampiran yang diunggah pengunjung ikut dihapus saat reset. Email hanya ditulis ke log, tidak benar-benar dikirim.
+- `APP_KEY` dibuat otomatis tiap container menyala, jadi tidak ada rahasia yang perlu disimpan di Render.
+
+Image yang sama bisa dipakai untuk server sungguhan: set `APP_DEMO=false`, `APP_KEY` tetap, dan database MySQL/PostgreSQL. Saat menyala, container lalu menjalankan `migrate --force`, bukan reset demo.
+
 ## Struktur penting
 
 ```
@@ -163,8 +176,9 @@ app/
 ├── Services/         TicketWorkflow (inti aturan bisnis), TelegramNotifier
 ├── Policies/         TicketPolicy, TicketAttachmentPolicy
 ├── Notifications/    Email + in-app untuk setiap kejadian tiket
-├── Console/Commands/ tickets:check-sla, helpdesk:create-admin
+├── Console/Commands/ tickets:check-sla, helpdesk:create-admin, demo:snapshot, demo:reset
 └── Http/Controllers/ Controller tipis, satu tugas per controller
 database/seeders/     DemoSeeder: simulasi 30 hari pemakaian
 tests/                Feature dan Unit test
+docker/               Caddyfile, php.ini, dan skrip start untuk container
 ```

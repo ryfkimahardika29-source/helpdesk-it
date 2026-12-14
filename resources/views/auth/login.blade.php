@@ -28,7 +28,7 @@
     @if (config('app.demo'))
         <div class="mt-6 w-full max-w-md rounded-xl border border-dashed border-indigo-300 bg-indigo-50/60 p-5 text-sm">
             <div class="font-semibold text-indigo-900">Mode demo</div>
-            <p class="mt-1 text-indigo-800/80">Pilih akun untuk mencoba tiap peran. Semua kata sandi: <code class="rounded bg-white px-1.5 py-0.5 font-mono text-xs">password</code></p>
+            <p class="mt-1 text-indigo-800/80">Pilih akun untuk mencoba tiap peran. Semua kata sandi: <code class="rounded bg-white px-1.5 py-0.5 font-mono text-xs">password</code>. Data dikembalikan otomatis setiap 2 jam.</p>
             <div class="mt-3 grid gap-2 sm:grid-cols-3">
                 @foreach ([['Admin', 'admin@helpdesk.test'], ['Teknisi', 'budi@helpdesk.test'], ['Karyawan', 'siti@helpdesk.test']] as [$role, $email])
                     <button type="button" data-demo-email="{{ $email }}" class="rounded-lg border border-indigo-200 bg-white px-3 py-2 text-left hover:border-indigo-400">

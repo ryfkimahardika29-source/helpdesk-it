@@ -16,6 +16,10 @@ class ProfileController extends Controller
 
     public function updatePassword(Request $request): RedirectResponse
     {
+        if ($request->user()->isLockedDemoAccount()) {
+            return back()->withErrors(['current_password' => 'Kata sandi akun demo tidak bisa diubah.'], 'password');
+        }
+
         $data = $request->validateWithBag('password', [
             'current_password' => ['required', 'current_password'],
             'password' => ['required', 'confirmed', Password::defaults()],

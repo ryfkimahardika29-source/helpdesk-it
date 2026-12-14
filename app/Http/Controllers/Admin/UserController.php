@@ -56,6 +56,10 @@ class UserController extends Controller
 
     public function update(Request $request, User $user): RedirectResponse
     {
+        if ($user->isLockedDemoAccount()) {
+            return back()->with('error', 'Akun bawaan demo tidak bisa diubah. Buat akun baru untuk mencoba fitur ini.');
+        }
+
         $data = $request->validate($this->rules($user), [], $this->attributes());
 
         // Admin tidak boleh mengunci dirinya sendiri.

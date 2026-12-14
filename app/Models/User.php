@@ -48,6 +48,15 @@ class User extends Authenticatable
         return $this->isAdmin() || $this->isTechnician();
     }
 
+    /**
+     * Di server demo, akun bawaan seeder dikunci supaya tombol login demo
+     * selalu bisa dipakai pengunjung berikutnya.
+     */
+    public function isLockedDemoAccount(): bool
+    {
+        return config('app.demo') && str_ends_with($this->email, '@helpdesk.test');
+    }
+
     /** @return HasMany<Ticket, $this> */
     public function requestedTickets(): HasMany
     {

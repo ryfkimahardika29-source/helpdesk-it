@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\TicketPriority;
 use App\Enums\TicketStatus;
+use Carbon\CarbonInterface;
 use Database\Factories\TicketFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -42,9 +43,14 @@ class Ticket extends Model
     protected static function booted(): void
     {
         static::created(function (Ticket $ticket) {
-            $ticket->code = sprintf('TKT-%s-%04d', $ticket->created_at->format('ym'), $ticket->id);
+            $ticket->code = static::codeFor($ticket->id, $ticket->created_at);
             $ticket->saveQuietly();
         });
+    }
+
+    public static function codeFor(int $id, CarbonInterface $createdAt): string
+    {
+        return sprintf('TKT-%s-%04d', $createdAt->format('ym'), $id);
     }
 
     /** @return BelongsTo<User, $this> */
